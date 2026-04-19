@@ -18,12 +18,12 @@ app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 # -------- DB CONNECTION --------
 def connect_db():
     return mysql.connector.connect(
-        host="127.0.0.1",
-        user="root",
-        password="Root@11#16",
-        database="marketing_db"
+        host=os.getenv("MYSQLHOST"),
+        user=os.getenv("MYSQLUSER"),
+        password=os.getenv("MYSQLPASSWORD"),
+        database=os.getenv("MYSQLDATABASE"),
+        port=int(os.getenv("MYSQLPORT"))
     )
-
 
 # -------- LOGIN --------
 @app.route("/", methods=["GET", "POST"])
@@ -32,6 +32,7 @@ def login():
     msg = request.args.get("msg")
 
     if request.method == "POST":
+      try:
         email = request.form["email"]
         password = request.form["password"]
 
@@ -47,6 +48,9 @@ def login():
             return redirect("/dashboard")
         else:
             return render_template("login.html", error="Invalid credentials", msg=msg)
+        
+      except Exception as e:
+          return str(e)
 
     return render_template("login.html", msg=msg)
 
