@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dashboard-page">
+
+<!-- HEADER -->
+<div class="header">
+    <h2>AI Marketing Dashboard</h2>
+
+    <div class="profile">
+
+        <!-- First letter as profile icon -->
+        <div class="initials">
+            {{ name[0] }}
+        </div>
+
+        <span>Welcome, {{ name }}</span>
+
+        <a href="/logout" class="logout">Logout</a>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <!-- UPLOAD -->
+    <div class="upload-box">
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+
+            <input type="file" name="file" id="fileInput" hidden>
+
+            <label for="fileInput" class="choose-btn">Choose File</label>
+            <span id="fileName">No file chosen</span>
+
+            <br><br>
+
+            <button type="submit" class="upload-btn">Upload</button>
+
+        </form>
+    </div>
+
+    {% if data %}
+
+    <!-- CARDS -->
+    <div class="cards">
+        <div class="card">
+            <h3>Total Campaigns</h3>
+            <p>{{ campaigns }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Spend</h3>
+            <p>₹{{ spend }}</p>
+        </div>
+
+        <div class="card">
+            <h3>ROI</h3>
+            <p>{{ roi }}x</p>
+        </div>
+
+        <div class="card">
+            <h3>Conversion Rate</h3>
+            <p>{{ conversion }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Best Platform</h3>
+            <p>{{ best_platform }}</p>
+        </div>
+    </div>
+
+    <!-- CHART -->
+    <div class="charts">
+        <div class="chart-box">
+            <canvas id="pieChart"></canvas>
+        </div>
+    </div>
+
+    <!-- SUGGESTIONS -->
+    <div class="recommendation">
+        <h3>Suggestions</h3>
+        <ul>
+            {% for s in suggestions %}
+                <li>{{ s }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- FILE NAME SCRIPT -->
+<script>
+document.getElementById("fileInput").addEventListener("change", function () {
+    if (this.files.length > 0) {
+        document.getElementById("fileName").innerText = this.files[0].name;
+    }
+});
+</script>
+
+<!-- CHART SCRIPT -->
+{% if labels and values %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const labels = {{ labels | tojson }};
+    const values = {{ values | tojson }};
+
+    const ctx = document.getElementById("pieChart");
+
+    if (ctx) {
+        new Chart(ctx, {
+            type: "pie",
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values
+                }]
+            }
+        });
+    }
+});
+</script>
+{% endif %}
+
+</body>
+</html>
